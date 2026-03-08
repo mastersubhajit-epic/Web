@@ -35,23 +35,42 @@ document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('notify-form');
     const successMsg = document.getElementById('success-message');
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
         e.preventDefault();
         
-        // Simulate API call
         const btn = form.querySelector('button[type="submit"]');
         const originalText = btn.textContent;
         btn.textContent = 'Sending...';
         btn.disabled = true;
 
-        setTimeout(() => {
-            // Hide form and show success message
-            form.style.display = 'none';
-            successMsg.classList.remove('hidden');
-            
-            // Trigger confetti effect
-            createConfetti();
-        }, 1200);
+        const formData = new FormData(form);
+
+        try {
+            const response = await fetch(form.action, {
+                method: form.method,
+                body: formData,
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (response.ok) {
+                // Hide form and show success message
+                form.style.display = 'none';
+                successMsg.classList.remove('hidden');
+                
+                // Trigger confetti effect
+                createConfetti();
+            } else {
+                alert("Oops! There was a problem submitting your email.");
+                btn.textContent = originalText;
+                btn.disabled = false;
+            }
+        } catch (error) {
+            alert("Oops! There was a problem connecting. Please try again.");
+            btn.textContent = originalText;
+            btn.disabled = false;
+        }
     });
 
     // "I'm Feeling Epical" button interaction
